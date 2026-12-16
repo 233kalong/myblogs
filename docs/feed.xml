@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>雾岛邮差 · Fog Island Dispatch</title>
+    <link>https://233kalong.github.io/myblogs/</link>
+    <atom:link href="https://233kalong.github.io/myblogs/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>把技术与思考，写成寄往未来的信。记录 AI 漫剧、AI 智能体、全栈开发与学习心得。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Wed, 16 Dec 2026 15:30:00 GMT</lastBuildDate>
+    <generator>Fog Island Dispatch · handcrafted static site</generator>
+    <item>
+      <title>AI 漫剧工具链：从小说到视频的开源地图</title>
+      <link>https://233kalong.github.io/myblogs/posts/ai-manju-toolchain.html</link>
+      <guid isPermaLink="true">https://233kalong.github.io/myblogs/posts/ai-manju-toolchain.html</guid>
+      <category>AI 漫剧</category>
+      <pubDate>Wed, 16 Dec 2026 15:30:00 GMT</pubDate>
+      <description>从平台、技能包到底层模型，一份写给 AI 漫剧创作者的实战工具链选型指南。</description>
+    </item>
+    <item>
+      <title>把博客做成一封会发光的信</title>
+      <link>https://233kalong.github.io/myblogs/posts/blog-tutorial.html</link>
+      <guid isPermaLink="true">https://233kalong.github.io/myblogs/posts/blog-tutorial.html</guid>
+      <category>前端手记</category>
+      <pubDate>Wed, 16 Dec 2026 14:30:00 GMT</pubDate>
+      <description>从 Docsify 到原生现代前端的博客重构手记：氛围、字体、动效与阅读体验。</description>
+    </item>
+    <item>
+      <title>我的编程心得：把学习变成一套会复利的系统</title>
+      <link>https://233kalong.github.io/myblogs/posts/thoughts.html</link>
+      <guid isPermaLink="true">https://233kalong.github.io/myblogs/posts/thoughts.html</guid>
+      <category>学习随笔</category>
+      <pubDate>Wed, 16 Dec 2026 13:30:00 GMT</pubDate>
+      <description>少收藏一点，多输出一点。用项目、写作与复盘搭建能够产生复利的学习系统。</description>
+    </item>
+  </channel>
+</rss>
