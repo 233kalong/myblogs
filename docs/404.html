@@ -3,20 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060914">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0c0e11">
   <title>信号丢失 · 雾岛邮差</title>
   <link rel="icon" href="/myblogs/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/myblogs/assets/css/style.css">
-  <script>document.documentElement.classList.add("js");try{const s=localStorage.getItem("fog-island-theme");if(s==="light"||s==="dark")document.documentElement.dataset.theme=s}catch(_){}</script>
+  <script>
+    document.documentElement.classList.add("js");
+    (function () {
+      try {
+        var saved = localStorage.getItem("fog-island-theme");
+        if (saved === "light" || saved === "dark") { document.documentElement.dataset.theme = saved; return; }
+      } catch (_) {}
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
 </head>
 <body data-root="/myblogs/" data-page="not-found">
-  <canvas id="fog-canvas" aria-hidden="true"></canvas>
   <main class="not-found">
     <p class="not-found-code">404</p>
-    <p class="kicker">LOST IN THE FOG · 信号丢失</p>
+    <p class="kicker">信号丢失</p>
     <h1>这封信，在雾里走丢了。</h1>
     <p>你访问的页面不存在、已被移动，或者从未被寄出。</p>
     <div class="hero-actions" style="justify-content:center">

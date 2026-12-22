@@ -1,14 +1,13 @@
-/* Fog Island Dispatch — interface behaviour (no dependencies). */
+/* 雾岛邮差 · Fog Island Dispatch — 界面行为（零依赖） */
 (() => {
   "use strict";
 
   const root = document.body.dataset.root || "./";
   const doc = document.documentElement;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 
-  /* Old Docsify hash links become real, shareable pages. */
+  /* 旧 Docsify 哈希链接 → 真实页面 */
   const legacyRoutes = {
     "posts/blog-tutorial": "posts/blog-tutorial.html",
     "posts/thoughts": "posts/thoughts.html",
@@ -21,44 +20,55 @@
     return;
   }
 
-  /* ---------- Colour theme ---------- */
+  /* ---------- 主题：跟随系统，可手动覆盖 ---------- */
   const themeToggle = $("#themeToggle");
-  const syncThemeButton = () => {
-    if (!themeToggle) return;
+  const themeMeta = $('meta[name="theme-color"]');
+  const syncTheme = () => {
     const light = doc.dataset.theme === "light";
-    themeToggle.setAttribute("aria-label", light ? "切换到深色主题" : "切换到浅色主题");
-    themeToggle.setAttribute("title", light ? "切换到深色主题" : "切换到浅色主题");
+    if (themeToggle) {
+      const label = light ? "切换到深色主题" : "切换到浅色主题";
+      themeToggle.setAttribute("aria-label", label);
+      themeToggle.setAttribute("title", label);
+      themeToggle.setAttribute("aria-pressed", String(light));
+    }
+    if (themeMeta) themeMeta.setAttribute("content", light ? "#faf8f4" : "#0c0e11");
   };
-  syncThemeButton();
+  syncTheme();
   themeToggle?.addEventListener("click", () => {
     const next = doc.dataset.theme === "light" ? "dark" : "light";
     doc.dataset.theme = next;
     try { localStorage.setItem("fog-island-theme", next); } catch (_) {}
-    syncThemeButton();
-    window.dispatchEvent(new CustomEvent("fogthemechange"));
+    syncTheme();
   });
 
-  /* ---------- Header, reading progress and menu ---------- */
+  /* ---------- 顶栏、阅读进度、回到顶部 ---------- */
   const header = $("#siteHeader");
   const progress = $("#readingProgress");
+  const backTop = $("#backTop");
   let ticking = false;
   function onScroll() {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
       const y = window.scrollY || 0;
-      header?.classList.toggle("is-scrolled", y > 24);
+      header?.classList.toggle("is-scrolled", y > 8);
       if (progress) {
-        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const max = Math.max(1, doc.scrollHeight - window.innerHeight);
         progress.style.transform = `scaleX(${Math.min(1, Math.max(0, y / max))})`;
       }
+      backTop?.classList.toggle("is-visible", y > 480);
       ticking = false;
     });
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll, { passive: true });
   onScroll();
+  backTop?.addEventListener("click", () => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  });
 
+  /* ---------- 移动端菜单 ---------- */
   const menuToggle = $("#menuToggle");
   const setMenu = (open) => {
     if (!header || !menuToggle) return;
@@ -77,49 +87,35 @@
   window.addEventListener("keydown", (event) => { if (event.key === "Escape") setMenu(false); });
   window.addEventListener("resize", () => { if (window.innerWidth > 820) setMenu(false); });
 
-  /* ---------- Reveal on scroll ---------- */
-  const revealItems = $$(".reveal");
-  if ("IntersectionObserver" in window && !reducedMotion.matches) {
-    const revealObserver = new IntersectionObserver((entries, obs) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        obs.unobserve(entry.target);
-      });
-    }, { threshold: 0.08, rootMargin: "0px 0px -36px 0px" });
-    revealItems.forEach((item) => revealObserver.observe(item));
-  } else {
-    revealItems.forEach((item) => item.classList.add("is-visible"));
-  }
-
-  /* ---------- Pointer spotlight & orbit parallax ---------- */
-  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !reducedMotion.matches) {
-    $$(".post-card, .archive-card").forEach((card) => {
-      card.addEventListener("pointermove", (event) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-        card.style.setProperty("--my", `${event.clientY - rect.top}px`);
-      });
-    });
-    const heroVisual = $(".hero-visual");
-    const orbit = $(".orbit-wrap");
-    heroVisual?.addEventListener("pointermove", (event) => {
-      const rect = heroVisual.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      if (orbit) orbit.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 7}deg)`;
-    });
-    heroVisual?.addEventListener("pointerleave", () => { if (orbit) orbit.style.transform = ""; });
-  }
-
-  /* ---------- Search / command palette ---------- */
+  /* ---------- 搜索面板 ---------- */
+  const posts = [
+    {
+      href: "posts/ai-manju-toolchain.html",
+      title: "AI 漫剧工具链：从小说到视频的开源地图",
+      category: "AI 漫剧",
+      tags: ["AI 漫剧", "AIGC", "工具链"],
+      hint: "12 分钟阅读 · 2026.12.16"
+    },
+    {
+      href: "posts/blog-tutorial.html",
+      title: "把博客做成一封会发光的信",
+      category: "前端手记",
+      tags: ["前端手记", "HTML / CSS / JS", "博客重构"],
+      hint: "8 分钟阅读 · 2026.12.16"
+    },
+    {
+      href: "posts/thoughts.html",
+      title: "我的编程心得：把学习变成一套会复利的系统",
+      category: "学习随笔",
+      tags: ["随笔", "学习系统", "编程心得"],
+      hint: "6 分钟阅读 · 2026.12.16"
+    }
+  ];
   const pages = [
-    { href: "index.html", title: "首页 · 雾岛邮差", hint: "把技术与思考，写成寄往未来的信", mark: "⌂", group: "导航" },
-    { href: "posts/index.html", title: "全部文章", hint: "按主题浏览技术、创作与学习笔记", mark: "☰", group: "导航" },
-    { href: "about.html", title: "关于邮差", hint: "WexaLynx 是谁，以及这个博客的由来", mark: "i", group: "导航" },
-    { href: "posts/ai-manju-toolchain.html", title: "AI 漫剧工具链：从小说到视频的开源地图", hint: "AI 漫剧 · 12 分钟阅读 · 2026.12.16", mark: "01", group: "精选" },
-    { href: "posts/blog-tutorial.html", title: "把博客做成一封会发光的信", hint: "前端手记 · 8 分钟阅读 · 2026.12.16", mark: "02", group: "精选" },
-    { href: "posts/thoughts.html", title: "我的编程心得：把学习变成一套会复利的系统", hint: "随笔 · 6 分钟阅读 · 2026.12.16", mark: "03", group: "精选" }
+    { href: "index.html", title: "首页", hint: "在雾里，寄出一封有光的信息", group: "页面" },
+    { href: "posts/index.html", title: "全部文章", hint: "按主题与标签浏览所有来信", group: "页面" },
+    { href: "about.html", title: "关于邮差", hint: "WexaLynx 是谁，以及这个博客的由来", group: "页面" },
+    ...posts.map((p) => ({ ...p, group: p.category }))
   ].map((p) => ({ ...p, href: root + p.href }));
 
   const searchDialog = $("#searchDialog");
@@ -128,21 +124,37 @@
   let activeResult = 0;
   let currentResults = [];
 
+  const escapeHTML = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const highlight = (text, q) => {
+    const safe = escapeHTML(text);
+    if (!q) return safe;
+    const pattern = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return safe.replace(new RegExp(`(${pattern})`, "ig"), "<mark>$1</mark>");
+  };
+
   function renderSearch(query = "") {
     const q = query.trim().toLowerCase();
-    currentResults = pages.filter((p) => !q || `${p.title} ${p.hint} ${p.group}`.toLowerCase().includes(q));
+    currentResults = pages.filter((p) =>
+      !q || `${p.title} ${p.hint} ${p.group} ${(p.tags || []).join(" ")}`.toLowerCase().includes(q)
+    );
     activeResult = 0;
     if (!currentResults.length) {
-      searchResults.innerHTML = '<div class="search-empty"><b>雾里没有找到这封信</b>换一个关键词试试，比如“AI”“前端”或“学习”。</div>';
+      searchResults.innerHTML = '<div class="search-empty"><b>雾里没有找到这封信</b>换一个关键词试试，比如「AI」「前端」或「学习」。</div>';
       return;
     }
-    searchResults.innerHTML = currentResults.map((p, i) =>
-      `<a class="search-result${i === 0 ? " is-active" : ""}" href="${p.href}" role="option" aria-selected="${i === 0}">
-        <span class="search-result-icon" aria-hidden="true">${p.mark}</span>
-        <span class="search-result-main"><strong>${p.title}</strong><small>${p.hint}</small></span>
-        <span class="search-result-arrow" aria-hidden="true">↗</span>
-      </a>`
-    ).join("");
+    let html = "";
+    let lastGroup = "";
+    currentResults.forEach((p, i) => {
+      if (p.group !== lastGroup) {
+        html += `<div class="search-group-label">${escapeHTML(p.group)}</div>`;
+        lastGroup = p.group;
+      }
+      html += `<a class="search-result${i === 0 ? " is-active" : ""}" href="${p.href}" role="option" aria-selected="${i === 0}">
+        <span class="search-result-main"><strong>${highlight(p.title, q)}</strong><small>${highlight(p.hint, q)}</small></span>
+        <span class="search-result-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </a>`;
+    });
+    searchResults.innerHTML = html;
   }
 
   function moveActive(step) {
@@ -169,8 +181,6 @@
   searchInput?.addEventListener("input", () => renderSearch(searchInput.value));
   searchDialog?.addEventListener("click", (event) => {
     if (event.target === searchDialog) searchDialog.close();
-    const a = event.target.closest?.(".search-result");
-    if (a) window.location.href = a.href;
   });
   searchDialog?.addEventListener("close", () => {
     if (searchDialog._trigger && typeof searchDialog._trigger.focus === "function") searchDialog._trigger.focus();
@@ -196,7 +206,72 @@
   });
   renderSearch("");
 
-  /* ---------- Article copy buttons, TOC and reading progress ---------- */
+  /* ---------- 归档：分类 + 标签 + 关键词组合筛选 ---------- */
+  const archiveList = $("#archiveList");
+  if (archiveList) {
+    const cards = $$(".post-row", archiveList);
+    const filterButtons = $$(".filter-btn");
+    const tagLinks = $$("[data-tag-filter]");
+    const keywordInput = $("#archiveSearch");
+    const countEl = $("#archiveCount");
+    const emptyEl = $("#archiveEmpty");
+    const resetBtn = $("#archiveReset");
+    const state = { category: "all", tag: "", keyword: "" };
+
+    const apply = () => {
+      let visible = 0;
+      cards.forEach((card) => {
+        const cats = (card.dataset.category || "").split(",");
+        const tags = (card.dataset.tags || "").split(",");
+        const text = card.textContent.toLowerCase();
+        const ok =
+          (state.category === "all" || cats.includes(state.category)) &&
+          (!state.tag || tags.includes(state.tag)) &&
+          (!state.keyword || text.includes(state.keyword));
+        card.hidden = !ok;
+        if (ok) visible += 1;
+      });
+      filterButtons.forEach((b) => {
+        const on = b.dataset.filter === state.category;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      tagLinks.forEach((a) => {
+        const on = a.dataset.tagFilter === state.tag;
+        a.classList.toggle("is-active", on);
+        a.setAttribute("aria-pressed", String(on));
+      });
+      if (countEl) countEl.textContent = `显示 ${visible} / ${cards.length} 篇`;
+      if (emptyEl) emptyEl.hidden = visible > 0;
+    };
+
+    filterButtons.forEach((btn) => btn.addEventListener("click", () => {
+      state.category = btn.dataset.filter;
+      apply();
+    }));
+    tagLinks.forEach((a) => a.addEventListener("click", (event) => {
+      event.preventDefault();
+      state.tag = state.tag === a.dataset.tagFilter ? "" : a.dataset.tagFilter;
+      apply();
+    }));
+    keywordInput?.addEventListener("input", () => {
+      state.keyword = keywordInput.value.trim().toLowerCase();
+      apply();
+    });
+    resetBtn?.addEventListener("click", () => {
+      state.category = "all"; state.tag = ""; state.keyword = "";
+      if (keywordInput) keywordInput.value = "";
+      apply();
+    });
+
+    /* 支持从文章页标签跳转：posts/index.html?tag=工具链 */
+    const params = new URLSearchParams(location.search);
+    const tagParam = params.get("tag");
+    if (tagParam) state.tag = tagParam;
+    apply();
+  }
+
+  /* ---------- 文章：代码复制、目录高亮 ---------- */
   $$(".prose pre").forEach((pre) => {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -212,7 +287,7 @@
           area.value = text; area.style.position = "fixed"; area.style.opacity = "0";
           document.body.appendChild(area); area.select(); document.execCommand("copy"); area.remove();
         }
-        btn.textContent = "已复制 ✓";
+        btn.textContent = "已复制";
         window.setTimeout(() => { btn.textContent = "复制"; }, 1800);
       } catch (_) { btn.textContent = "复制失败"; }
     });
@@ -227,102 +302,12 @@
         if (!entry.isIntersecting) return;
         tocLinks.forEach((a) => a.classList.toggle("is-current", a.getAttribute("href") === `#${entry.target.id}`));
       });
-    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
+    }, { rootMargin: "-15% 0px -70% 0px", threshold: 0 });
     targets.forEach((target) => tocObserver.observe(target));
   }
-
-  /* ---------- Archive filters ---------- */
-  const filterButtons = $$(".filter-btn");
-  if (filterButtons.length) {
-    const archiveCards = $$(".archive-card");
-    filterButtons.forEach((btn) => btn.addEventListener("click", () => {
-      filterButtons.forEach((b) => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
-      const value = btn.dataset.filter;
-      archiveCards.forEach((card) => {
-        card.hidden = value !== "all" && card.dataset.category !== value;
-        if (!card.hidden) {
-          card.style.animation = "none";
-          requestAnimationFrame(() => { card.style.animation = "riseIn .55s var(--ease) both"; });
-        }
-      });
-    }));
-  }
+  /* 移动端目录：点击后收起 */
+  const tocMobile = $(".toc-mobile");
+  if (tocMobile) $$("a", tocMobile).forEach((a) => a.addEventListener("click", () => { tocMobile.open = false; }));
 
   $$("[data-year]").forEach((el) => { el.textContent = String(new Date().getFullYear()); });
-
-  /* ---------- Living fog canvas ---------- */
-  const canvas = $("#fog-canvas");
-  if (canvas && !reducedMotion.matches) {
-    const ctx = canvas.getContext("2d");
-    let width = 0, height = 0, dpr = 1, particles = [], raf = 0;
-    const pointer = { x: -9999, y: -9999, active: false };
-    const palette = () => doc.dataset.theme === "light" ? [25, 82, 118] : [125, 250, 220];
-
-    function resize() {
-      width = window.innerWidth; height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(width * dpr); canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const desired = Math.min(96, Math.max(34, Math.round(width * height / 18500)));
-      if (particles.length !== desired) {
-        particles = Array.from({ length: desired }, (_, i) => ({
-          x: Math.random() * width, y: Math.random() * height,
-          vx: (Math.random() - .5) * .23, vy: (Math.random() - .5) * .23,
-          r: Math.random() * 1.25 + .35, phase: Math.random() * Math.PI * 2,
-          hue: i % 9 === 0 ? 1 : (i % 7 === 0 ? 2 : 0)
-        }));
-      }
-    }
-
-    function draw(time = 0) {
-      ctx.clearRect(0, 0, width, height);
-      const rgb = palette();
-      const maxLink = width < 640 ? 105 : 145;
-      if (pointer.active) {
-        const g = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 160);
-        g.addColorStop(0, `rgba(${rgb.join(",")},.085)`);
-        g.addColorStop(1, `rgba(${rgb.join(",")},0)`);
-        ctx.fillStyle = g; ctx.fillRect(pointer.x - 170, pointer.y - 170, 340, 340);
-      }
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < -20) p.x = width + 20; if (p.x > width + 20) p.x = -20;
-        if (p.y < -20) p.y = height + 20; if (p.y > height + 20) p.y = -20;
-        if (pointer.active) {
-          const dx = p.x - pointer.x, dy = p.y - pointer.y, d = Math.hypot(dx, dy);
-          if (d > 0 && d < 130) { p.x += dx / d * .32; p.y += dy / d * .32; }
-        }
-        for (let j = i + 1; j < particles.length; j++) {
-          const q = particles[j], dx = p.x - q.x, dy = p.y - q.y;
-          if (Math.abs(dx) > maxLink || Math.abs(dy) > maxLink) continue;
-          const dist = Math.hypot(dx, dy);
-          if (dist < maxLink) {
-            const a = (1 - dist / maxLink) * (doc.dataset.theme === "light" ? .105 : .145);
-            ctx.strokeStyle = `rgba(${rgb.join(",")},${a})`;
-            ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
-          }
-        }
-        const pulse = .62 + Math.sin(time / 1450 + p.phase) * .27;
-        const color = p.hue === 1 ? "152,144,255" : (p.hue === 2 ? "255,173,135" : rgb.join(","));
-        ctx.fillStyle = `rgba(${color},${pulse})`;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        if (p.hue === 0 && p.r > 1.1) {
-          ctx.fillStyle = `rgba(${color},.08)`;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 5.5, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-    }
-    function loop(time) { draw(time); raf = requestAnimationFrame(loop); }
-    function start() { cancelAnimationFrame(raf); resize(); raf = requestAnimationFrame(loop); }
-    start();
-    let resizeTimer;
-    window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(start, 180); });
-    window.addEventListener("pointermove", (event) => { pointer.x = event.clientX; pointer.y = event.clientY; pointer.active = true; }, { passive: true });
-    document.addEventListener("pointerleave", () => { pointer.active = false; });
-    window.addEventListener("fogthemechange", () => {});
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) cancelAnimationFrame(raf); else { raf = requestAnimationFrame(loop); }
-    });
-  }
 })();

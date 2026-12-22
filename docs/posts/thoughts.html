@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060914">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0c0e11">
   <title>我的编程心得：把学习变成一套会复利的系统 · 雾岛邮差</title>
   <meta name="description" content="关于编程学习的一点思考：从收藏知识到构建作品，用项目、写作和复盘建立能产生复利的学习系统。">
   <meta property="og:title" content="我的编程心得：把学习变成一套会复利的系统">
@@ -16,26 +17,39 @@
   <link rel="alternate" type="application/rss+xml" title="雾岛邮差 RSS" href="../feed.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/style.css">
-  <script>document.documentElement.classList.add("js");try{const s=localStorage.getItem("fog-island-theme");if(s==="light"||s==="dark")document.documentElement.dataset.theme=s}catch(_){}</script>
+  <script>
+    document.documentElement.classList.add("js");
+    (function () {
+      try {
+        var saved = localStorage.getItem("fog-island-theme");
+        if (saved === "light" || saved === "dark") { document.documentElement.dataset.theme = saved; return; }
+      } catch (_) {}
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"BlogPosting","headline":"我的编程心得：把学习变成一套会复利的系统","description":"关于编程学习与成长的随笔。","datePublished":"2026-12-16","inLanguage":"zh-CN","author":{"@type":"Person","name":"WexaLynx"},"mainEntityOfPage":"https://233kalong.github.io/myblogs/posts/thoughts.html"}
   </script>
 </head>
 <body data-root="../" data-page="article">
   <a class="skip-link" href="#article-body">跳到正文</a>
-  <canvas id="fog-canvas" aria-hidden="true"></canvas>
   <header class="site-header" id="siteHeader">
     <div class="header-inner">
       <a class="brand" href="../index.html" aria-label="雾岛邮差 · 首页">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m3.7 7.2 8.3 6.1 8.3-6.1"/><path d="m12 2.3.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" fill="currentColor" stroke="none"/></svg></span>
-        <span class="brand-text"><strong>雾岛邮差</strong><small>FOG ISLAND DISPATCH</small></span>
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m3.7 7.2 8.3 6.1 8.3-6.1"/></svg></span>
+        <span class="brand-name">雾岛邮差</span>
+        <span class="brand-sub">Fog Island Dispatch</span>
       </a>
-      <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../index.html">首页</a><a href="index.html" aria-current="page">文章</a><a href="../about.html">关于</a><a href="../index.html#field-notes">频道</a></nav>
+      <nav class="nav" id="primaryNav" aria-label="主导航">
+        <a href="../index.html">首页</a><a href="index.html" aria-current="page">文章</a><a href="../about.html">关于</a>
+      </nav>
       <div class="nav-actions">
-        <button class="icon-btn search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章 /"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><kbd>/</kbd></button>
-        <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="切换主题"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5 8.5 8.5 0 1 0 20.5 14.3Z"/></svg></button>
+        <button class="icon-btn search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章（按 /）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><kbd aria-hidden="true">/</kbd></button>
+        <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="切换主题"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5 8.5 8.5 0 1 0 20.5 14.3Z"/></svg></button>
         <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="primaryNav"><span class="menu-toggle-bar"></span></button>
       </div>
     </div>
@@ -45,25 +59,30 @@
   <main>
     <article class="article-shell">
       <div class="wrap">
-        <header class="article-header reveal">
-          <p class="kicker">DISPATCH 03 · 学习随笔</p>
-          <h1>我的编程心得：<br>把学习变成一套会复利的系统</h1>
-          <p class="article-lead">少收藏一点，多输出一点。真正的成长不是「看过」，而是今天做出的东西，能让明天的自己站得更高一点。</p>
-          <div class="article-meta"><img class="avatar-inline" src="../assets/img/avatar.png" alt="" width="27" height="27"><span class="meta-author">WexaLynx</span><span class="dot">·</span><span>2026.12.16</span><span class="dot">·</span><span>6 分钟阅读</span></div>
-        </header>
-        <div class="article-cover cover-thoughts reveal">
-          <div class="cover-grid"></div>
-          <svg class="cover-constellation" viewBox="0 0 1100 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <g fill="none" stroke="rgba(220,224,255,.25)" stroke-width="1"><path d="M120 330 350 220 590 280 720 100 950 180"/><path d="M350 220 500 70 720 100"/></g>
-            <g fill="#b1aaff"><circle cx="120" cy="330" r="5"/><circle cx="500" cy="70" r="4"/><circle cx="950" cy="180" r="6"/></g>
-            <g fill="#9fffe9"><circle cx="350" cy="220" r="7"/><circle cx="590" cy="280" r="5"/></g>
-            <circle cx="720" cy="100" r="8" fill="#ffb68f"/>
-          </svg>
-          <span class="cover-caption">NOTES TO SELF · COMPOUNDING</span><div class="cover-orb"></div><span class="cover-number">03</span>
-        </div>
         <div class="article-grid">
-          <aside class="toc" aria-label="文章目录"><p class="toc-title">CONTENTS</p><nav><a href="#t1">从收藏知识到留下证据</a><a href="#t2">用作品倒逼学习</a><a href="#t3">给学习装上反馈回路</a><a href="#t4">写下来，才算真的想过</a><a href="#t5">慢一点，但不要停</a></nav></aside>
-          <div class="prose" id="article-body">
+          <aside class="toc" aria-label="文章目录">
+            <p class="toc-title">目录</p>
+            <nav><a href="#t1">从收藏知识到留下证据</a><a href="#t2">用作品倒逼学习</a><a href="#t3">给学习装上反馈回路</a><a href="#t4">写下来，才算真的想过</a><a href="#t5">慢一点，但不要停</a></nav>
+          </aside>
+
+          <div class="article-main">
+            <nav class="breadcrumb" aria-label="面包屑">
+              <a href="../index.html">首页</a><span class="sep" aria-hidden="true">/</span><a href="index.html">文章</a><span class="sep" aria-hidden="true">/</span><span>学习随笔</span>
+            </nav>
+
+            <header class="article-header">
+              <p class="kicker">学习随笔</p>
+              <h1>我的编程心得：把学习变成一套会复利的系统</h1>
+              <p class="article-lead">少收藏一点，多输出一点。真正的成长不是「看过」，而是今天做出的东西，能让明天的自己站得更高一点。</p>
+              <div class="article-meta"><img class="avatar-inline" src="../assets/img/avatar.png" alt="" width="24" height="24"><span class="meta-author">WexaLynx</span><span>2026.12.16</span><span>6 分钟阅读</span></div>
+            </header>
+
+            <details class="toc-mobile">
+              <summary>目录</summary>
+              <nav><a href="#t1">从收藏知识到留下证据</a><a href="#t2">用作品倒逼学习</a><a href="#t3">给学习装上反馈回路</a><a href="#t4">写下来，才算真的想过</a><a href="#t5">慢一点，但不要停</a></nav>
+            </details>
+
+            <div class="prose" id="article-body">
             <p>刚开始学编程的时候，我很容易陷入一种错觉：收藏了很多教程、书和项目，就仿佛已经拥有了它们。但真正坐到编辑器前，面对一个空白文件，才发现「看懂」和「做出来」之间隔着一整片雾。</p>
             <p>后来我慢慢意识到，学习不是把信息搬进脑子，而是<strong>改变自己解决问题的能力</strong>。这两件事之间，需要一些刻意的设计。</p>
 
@@ -91,21 +110,35 @@
             <p>不要因为自己学得慢而焦虑，也不要因为别人做了很酷的东西就否定自己的进度。把注意力拉回到今天：读一点，写一点，做一点。每天进步 1%，一年后就是 37 倍——这不是鸡汤，而是复利最朴素的数学。</p>
             <blockquote>Learn in public. Build one small thing at a time.<br>在公开中学习，一次只做好一件小事。</blockquote>
             <p>愿我们都能穿过雾，把好奇心变成真实的作品，把走过的路写成别人也可以使用的光。</p>
+            </div>
+
+            <footer class="article-footer">
+              <div>
+                <span class="article-footer-label">标签</span>
+                <ul class="tag-list" style="margin-top:0">
+                  <li><a class="tag" href="index.html?tag=随笔">随笔</a></li>
+                  <li><a class="tag" href="index.html?tag=学习系统">学习系统</a></li>
+                  <li><a class="tag" href="index.html?tag=编程心得">编程心得</a></li>
+                </ul>
+              </div>
+              <a class="btn btn-ghost" href="index.html">← 返回全部文章</a>
+            </footer>
+
+            <nav class="article-nav" aria-label="文章导航">
+              <a href="blog-tutorial.html"><small>← 上一篇 · 前端手记</small><span>把博客做成一封会发光的信</span></a>
+              <a href="ai-manju-toolchain.html"><small>下一篇 · AI 漫剧 →</small><span>AI 漫剧工具链：从小说到视频的开源地图</span></a>
+            </nav>
           </div>
         </div>
-        <footer class="article-footer reveal">
-          <div><span class="article-footer-label">标签 / TAGGED</span><div class="article-footer-links" style="margin-top:9px"><span class="tag violet">随笔</span><span class="tag">学习系统</span><span class="tag orange">编程心得</span></div></div>
-          <a class="btn btn-ghost" href="index.html">← 返回全部文章</a>
-        </footer>
-        <nav class="article-nav" aria-label="文章导航">
-          <a href="blog-tutorial.html"><small>← 上一篇 · 前端手记</small><span>把博客做成一封会发光的信</span></a>
-          <a href="ai-manju-toolchain.html"><small>下一篇 · AI 漫剧 →</small><span>AI 漫剧工具链：从小说到视频的开源地图</span></a>
-        </nav>
       </div>
     </article>
   </main>
+
   <footer class="site-footer"><div class="wrap footer-inner"><p class="footer-note">© <span data-year>2026</span> <b>雾岛邮差</b> · 把技术与思考，寄给未来。</p><div class="footer-links"><a href="../index.html">首页</a><a href="index.html">全部文章</a><a href="https://github.com/233kalong" target="_blank" rel="noopener">GitHub</a><a href="../feed.xml">RSS</a></div></div></footer>
-  <dialog class="search-dialog" id="searchDialog" aria-labelledby="searchTitle"><div class="search-panel"><div class="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><label class="sr-only" id="searchTitle" for="searchInput">搜索文章</label><input id="searchInput" type="search" placeholder="搜索文章、主题或关键词…" autocomplete="off" spellcheck="false"><kbd>ESC</kbd></div><div class="search-results" id="searchResults" role="listbox" aria-label="搜索结果"></div><div class="search-hint"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开　<kbd>Esc</kbd> 关闭</span></div></div></dialog>
+
+  <button class="back-top-fab" id="backTop" type="button" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+
+  <dialog class="search-dialog" id="searchDialog" aria-labelledby="searchTitle"><div class="search-panel"><div class="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><label class="sr-only" id="searchTitle" for="searchInput">搜索文章</label><input id="searchInput" type="search" placeholder="搜索文章、主题或标签…" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">ESC</kbd></div><div class="search-results" id="searchResults" role="listbox" aria-label="搜索结果"></div><div class="search-hint"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开　<kbd>Esc</kbd> 关闭</span></div></div></dialog>
   <script src="../assets/js/app.js" defer></script>
 </body>
 </html>
